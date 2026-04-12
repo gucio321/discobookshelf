@@ -1,11 +1,18 @@
 package app
 
 import (
+	"bytes"
+	_ "embed"
 	"fmt"
+	"time"
 
 	"github.com/bwmarrin/discordgo"
 	"github.com/kpango/glg"
+	"github.com/pion/opus/pkg/oggreader"
 )
+
+//go:embed maciek.opus
+var data []byte
 
 func (a *App) registerCommands() error {
 	commands := map[string]struct {
@@ -97,7 +104,37 @@ func (a *App) debug(s *discordgo.Session, i *discordgo.InteractionCreate) {
 		return // TODO: handle this with dc response if possible
 	}
 
-	fmt.Println(vc)
+	for x := false; x; x = vc.Ready {
+		time.Sleep(100 * time.Millisecond)
+	}
+
+	reader := bytes.NewReader(data) // TODO: put some actual data here - from bookshelf
+
+	// use an ogg reader lib
+	oggReader, _, err := oggreader.NewWith(reader)
+	if err != nil {
+		glg.Errorf("Failed to create Ogg reader: %v", err)
+		return
+	}
+
+	if err = vc.Speaking(true); err != nil {
+		glg.Errorf("Failed to start speaking: %v", err)
+		return
+	}
+
+	for {
+		packet, _, err := oggReader.ParseNextPage()
+		if err != nil {
+			break
+		}
+
+		for _, d := range packet {
+			vc.OpusSend <- d
+			time.Sleep(20 * time.Millisecond)
+		}
+	}
+
+	// vc.OpusSend <- data[:1000]
 
 	s.InteractionRespond(i.Interaction, &discordgo.InteractionResponse{
 		Type: discordgo.InteractionResponseChannelMessageWithSource,
