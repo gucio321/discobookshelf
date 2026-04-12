@@ -35,6 +35,9 @@ func (a *App) Run() error {
 		return fmt.Errorf("connecting to discord: %w", err)
 	}
 
+	glg.Debug("Creating invitation link in case you need to add the bot...")
+	a.createInvitationLink()
+
 	glg.Debug("Registering slash commands for the bot...")
 	if err := a.registerCommands(); err != nil {
 		return fmt.Errorf("registering commands: %w", err)
