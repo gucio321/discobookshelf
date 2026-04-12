@@ -7,7 +7,8 @@ import (
 	"github.com/kpango/glg"
 )
 
-const BotName = "DiscoBookshelf"
+// TokenPrefix is according to discordgo.New "Bog" for bot tokens. This might be made  more flexible in  the future.
+const TokenPrefix = "Bot"
 
 type App struct {
 	discordClient *discordgo.Session
@@ -18,7 +19,7 @@ func New(token string) (result *App, err error) {
 	glg.Info("Welcome to DiscoBookshelf Discord<->AudioBookshelf integration bot.")
 	glg.Info("Setting up...")
 	result = &App{}
-	result.discordClient, err = discordgo.New(fmt.Sprintf("%s %s", BotName, token))
+	result.discordClient, err = discordgo.New(fmt.Sprintf("%s %s", TokenPrefix, token))
 	if err != nil {
 		return nil, fmt.Errorf("creating discord client: %w", err)
 	}
@@ -32,6 +33,11 @@ func (a *App) Run() error {
 	glg.Debug("Trying to connect to discord")
 	if err := a.discordClient.Open(); err != nil {
 		return fmt.Errorf("connecting to discord: %w", err)
+	}
+
+	glg.Debug("Registering slash commands for the bot...")
+	if err := a.registerCommands(); err != nil {
+		return fmt.Errorf("registering commands: %w", err)
 	}
 
 	return nil
