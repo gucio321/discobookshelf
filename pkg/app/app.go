@@ -2,6 +2,8 @@ package app
 
 import (
 	"fmt"
+	"os"
+	"os/signal"
 
 	"github.com/bwmarrin/discordgo"
 	"github.com/kpango/glg"
@@ -42,6 +44,11 @@ func (a *App) Run() error {
 	if err := a.registerCommands(); err != nil {
 		return fmt.Errorf("registering commands: %w", err)
 	}
+
+	glg.Info("You're all set! Listening for events. Press Ctrl+C to exit.")
+	stop := make(chan os.Signal, 1)
+	signal.Notify(stop, os.Interrupt)
+	<-stop
 
 	return nil
 }
