@@ -5,3 +5,4 @@
 ## Resources
 - discord API reference https://docs.discord.com/developers/intro
 - golang integration: https://github.com/bwmarrin/discordgo
+- discord applications dashboard: https://discord.com/developers/applications
